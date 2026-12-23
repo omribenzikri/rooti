@@ -2,8 +2,8 @@
 #include <linux/dirent.h>
 #include <linux/string.h>
 #include <linux/pid.h>
+#include "proc.h"
 #include "dentry.h"
-#include "../../state.h"
 #include "../../utils.h"
 #include "../../config.h"
 
@@ -68,38 +68,7 @@ static bool rooti_should_hide_proc(struct linux_dirent64 *record)
     if (err)
         return false;
 
-#ifndef ROOTI_HIDE_CHILD_PROCS
-    return rooti_pid_list_contains(pid, &rooti_hidden_pids);
-#else
-    struct pid *pid_struct;
-    struct task_struct *task;
-
-    rcu_read_lock();
-
-    pid_struct = find_vpid(pid);
-    if (pid_struct == NULL) {
-        ROOTI_DEBUG("find_vpid() failed");
-        goto out;
-    }
-
-    task = pid_task(pid_struct, PIDTYPE_PID);
-    if (task == NULL) {
-        ROOTI_DEBUG("pid_task() failed");
-        goto out;
-    }
-
-    while (task != &init_task) {
-        if (rooti_pid_list_contains(task->pid, &rooti_hidden_pids)) {
-            rcu_read_unlock();
-            return true;
-        }
-        task = rcu_dereference(task->real_parent);
-    }
-
-out:
-    rcu_read_unlock();
-    return false;
-#endif
+    return rooti_proc_is_hidden(pid);
 }
 
 static size_t rooti_filter_dir_entry(struct linux_dirent64 *curr_record,
