@@ -4,20 +4,18 @@
 #include <linux/seq_file.h>
 #include <linux/bpf.h>
 #include <linux/module.h>
-#include <asm/paravirt.h>
 #include <net/sock.h>
 #include "utils.h"
 
 #define ROOTI_RESOLVE_SYM_ADDR(var, symbol, type)           \
 var = (type)rooti_sym_repo.kallsyms_lookup_name(symbol);    \
 if (var == NULL) {                                          \
-    ROOTI_DEBUG("unresolved symbol %s", symbol);            \
+    ROOTI_DEBUG("unresolved symbol: '%s'", symbol);         \
     return -ENOENT;                                         \
 }
 
 #define ROOTI_RESOLVE_FUNC_ADDR(var, symbol, return_type, ...)  \
 ROOTI_RESOLVE_SYM_ADDR(var, symbol, return_type(*)(__VA_ARGS__))
-
 
 struct rooti_sym_repo rooti_sym_repo;
 
@@ -25,9 +23,10 @@ struct rooti_sym_repo rooti_sym_repo;
     Since kernel version 5.7.7 kallsyms_lookup_name() is no longer exported to out-of-tree modules.
     We can work around this by probing the function, which will find us its memory address.
 */
-static int rooti_resolve_kln_addr(void)
+static unsigned long rooti_resolve_kln_addr(void)
 {
     struct kprobe kp;
+    unsigned long addr;
     int err;
 
     memset(&kp, 0, sizeof(kp));
@@ -39,19 +38,21 @@ static int rooti_resolve_kln_addr(void)
         return err;
     }
 
-    rooti_sym_repo.kallsyms_lookup_name = (unsigned long (*)(const char *name))kp.addr;
+    addr = (unsigned long)kp.addr;
     unregister_kprobe(&kp);
 
-    return 0;
+    return addr;
 }
 
-int rooti_resolve_unexported_syms(void)
+int rooti_resolve_syms(void)
 {
-    int err = rooti_resolve_kln_addr();
-    if (err) {
-        ROOTI_DEBUG("rooti_resolve_kln_addr failed: %d", err);
-        return err;
-    }
+    unsigned long addr;
+
+    addr = rooti_resolve_kln_addr();
+    if (addr < 0)
+        return addr;
+
+    rooti_sym_repo.kallsyms_lookup_name = (unsigned long (*)(const char *))addr;
 
     ROOTI_RESOLVE_SYM_ADDR(rooti_sym_repo.tainted_mask, "tainted_mask", unsigned long *);
     ROOTI_RESOLVE_SYM_ADDR(rooti_sym_repo.kallsyms_op, "kallsyms_op", struct seq_operations *);
@@ -74,9 +75,10 @@ int rooti_resolve_unexported_syms(void)
     return 0;
 }
 
-inline void rooti_force_write_cr0(unsigned long val)
+static inline void rooti_force_write_cr0(unsigned long val)
 {
     unsigned long __force_order;
+
     asm volatile("mov %0, %%cr0" : "+r"(val), "+m"(__force_order));
 }
 

@@ -9,6 +9,13 @@
 #pragma GCC optimize("-fno-optimize-sibling-calls")
 #endif
 
+// On 64 bit systems, the syscall handler symbols are prefixed with '__x64_'.
+#ifdef CONFIG_X86_64
+#define ROOTI_SYSCALL_NAME(name) ("__x64_" name)
+#else
+#define ROOTI_SYSCALL_NAME(name) (name)
+#endif
+
 #define ROOTI_FUNC_HOOK(_name, _hook, _orig) \
 { \
     .name = (_name), \

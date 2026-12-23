@@ -471,9 +471,10 @@ static int __init rooti_init(void)
     }
     proc_inode = path.dentry->d_inode;
 
-    err = rooti_resolve_unexported_syms();
+    err = rooti_resolve_syms();
     if (err) {
-        ROOTI_DEBUG("rooti_resolve_unexported_syms failed: %d", err);
+        ROOTI_DEBUG("rooti_resolve_syms() failed: %d", err);
+        return err;
     }
 
     err = rooti_install_func_hooks(rooti_func_hooks, ARRAY_SIZE(rooti_func_hooks));
