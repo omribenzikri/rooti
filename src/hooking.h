@@ -16,26 +16,26 @@
 #define ROOTI_SYSCALL_NAME(name) (name)
 #endif
 
-#define ROOTI_FUNC_HOOK(_name, _hook, _orig) \
+#define ROOTI_HOOK(_name, _hook, _orig) \
 { \
-    .name = (_name), \
-    .func = (_hook), \
-    .orig = (_orig)  \
+    .name = (_name),            \
+    .func = (void *)(_hook),    \
+    .orig = (void **)(_orig)    \
 }
 
-struct rooti_func_hook {
-    char *name;               // hooked function name
-    void *func;               // pointer to hook function
-    void *orig;               // pointer to original function
-    unsigned long addr;       // real memory address of the original function
+struct rooti_hook {
+    char *name;
+    void *func;
+    void **orig;
+    unsigned long addr;
     struct ftrace_ops ops;
     struct list_head list;
 };
 
-int rooti_install_func_hook(struct rooti_func_hook *hook);
-int rooti_install_func_hooks(struct rooti_func_hook *hooks, size_t count);
-void rooti_uninstall_func_hook(struct rooti_func_hook *hook);
-void rooti_uninstall_func_hooks(struct rooti_func_hook *hooks, size_t count);
+int rooti_install_hook(struct rooti_hook *hook);
+int rooti_install_hooks(struct rooti_hook *hooks, size_t len);
+void rooti_uninstall_hook(struct rooti_hook *hook);
+void rooti_uninstall_hooks(struct rooti_hook *hooks, size_t len);
 
 extern struct list_head rooti_active_hooks;
 
