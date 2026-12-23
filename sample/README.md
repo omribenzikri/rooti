@@ -12,14 +12,9 @@ This sample is meant to showcase some of the features of Rooti in action:
 
 #### Rootkit Integration
 Rooti should be precompiled and embedded inside the sample binary (this is handled by the Makefile).
-Suitable configuration of the rootkit would be:
+Below is a suitable configuration of the rootkit for this sample (presented in JSON for readability):
 ```json
-// Presented in JSON format for readability.
-// Actual configuration shall be hardcoded into the module.
 {
-  "hide_child_processes": false,
-  "debug_showme": false,
-  "debug_logging": false,
   "hidden_files": [".keylogger"],
   "hidden_files_prefixes": ["capture."],
   "hidden_files_suffixes": [],

@@ -4,7 +4,6 @@
 #include <linux/notifier.h>
 #include <linux/async.h>
 #include "unloading.h"
-#include "../config.h"
 #include "../utils.h"
 
 // Implemented in asm/unloading.S

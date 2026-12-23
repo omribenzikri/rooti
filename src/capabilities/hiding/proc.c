@@ -4,7 +4,6 @@
 #include <linux/sched.h>
 #include "../../utils.h"
 #include "../../state.h"
-#include "../../config.h"
 #include "proc.h"
 
 LIST_HEAD(rooti_hidden_pids);
@@ -13,7 +12,7 @@ LIST_HEAD(rooti_hidden_pids);
 // TODO: look into potential pid/tgid issue
 bool rooti_proc_is_hidden(pid_t pid)
 {
-#ifndef ROOTI_HIDE_CHILD_PROCS
+#ifndef ROOTI_CONFIG_HIDE_CHILD_PROCS
     return rooti_pid_present(&rooti_hidden_pids, pid);
 #else
     struct task_struct *task;

