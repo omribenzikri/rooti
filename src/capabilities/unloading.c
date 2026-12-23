@@ -32,34 +32,34 @@ static int __try_release_module_ref(struct module *mod)
 static void rooti_self_free(void)
 {
 #ifdef ROOTI_DEBUG_SHOWME
-    rooti_sym_repo.mod_sysfs_teardown(THIS_MODULE);
+    rooti_syms.mod_sysfs_teardown(THIS_MODULE);
 #endif
 
-    mutex_lock(rooti_sym_repo.module_mutex);
+    mutex_lock(rooti_syms.module_mutex);
     THIS_MODULE->state = MODULE_STATE_UNFORMED;
-    mutex_unlock(rooti_sym_repo.module_mutex);
+    mutex_unlock(rooti_syms.module_mutex);
 
-    rooti_sym_repo.module_arch_cleanup(THIS_MODULE);
+    rooti_syms.module_arch_cleanup(THIS_MODULE);
 
-    rooti_sym_repo.module_unload_free(THIS_MODULE);
+    rooti_syms.module_unload_free(THIS_MODULE);
 
-    rooti_sym_repo.module_destroy_params(THIS_MODULE->kp, THIS_MODULE->num_kp);
+    rooti_syms.module_destroy_params(THIS_MODULE->kp, THIS_MODULE->num_kp);
 
-    mutex_lock(rooti_sym_repo.module_mutex);
+    mutex_lock(rooti_syms.module_mutex);
 
 #ifdef ROOTI_DEBUG_SHOWME
     list_del_rcu(&THIS_MODULE->list);
 #endif
 
-    rooti_sym_repo.mod_tree_remove(THIS_MODULE);
+    rooti_syms.mod_tree_remove(THIS_MODULE);
 
-    rooti_sym_repo.module_bug_cleanup(THIS_MODULE);
+    rooti_syms.module_bug_cleanup(THIS_MODULE);
 
     synchronize_rcu();
 
-    mutex_unlock(rooti_sym_repo.module_mutex);
+    mutex_unlock(rooti_syms.module_mutex);
 
-    rooti_sym_repo.module_arch_freeing_init(THIS_MODULE);
+    rooti_syms.module_arch_freeing_init(THIS_MODULE);
 
     kfree(THIS_MODULE->args);
 
@@ -71,10 +71,10 @@ static void rooti_self_free(void)
 static int rooti_self_uninitialize(void)
 {
 	// Signals are not expected as this runs in the background
-	mutex_lock(rooti_sym_repo.module_mutex);
+	mutex_lock(rooti_syms.module_mutex);
 
 	if (THIS_MODULE->state != MODULE_STATE_LIVE) {
-	    mutex_unlock(rooti_sym_repo.module_mutex);
+	    mutex_unlock(rooti_syms.module_mutex);
 	    return -EBUSY;
 	}
 
@@ -83,14 +83,14 @@ static int rooti_self_uninitialize(void)
 	__try_release_module_ref(THIS_MODULE);
 	THIS_MODULE->state = MODULE_STATE_GOING;
 
-	mutex_unlock(rooti_sym_repo.module_mutex);
+	mutex_unlock(rooti_syms.module_mutex);
 
 	THIS_MODULE->exit();
 
-	blocking_notifier_call_chain(rooti_sym_repo.module_notify_list, MODULE_STATE_GOING, THIS_MODULE);
+	blocking_notifier_call_chain(rooti_syms.module_notify_list, MODULE_STATE_GOING, THIS_MODULE);
 
-	rooti_sym_repo.klp_module_going(THIS_MODULE);
-	rooti_sym_repo.ftrace_release_mod(THIS_MODULE);
+	rooti_syms.klp_module_going(THIS_MODULE);
+	rooti_syms.ftrace_release_mod(THIS_MODULE);
 
 	async_synchronize_full();
 

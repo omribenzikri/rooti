@@ -81,7 +81,7 @@ static int rooti_attach_packet_filter(struct sock *sock, struct sock_fprog_kern 
         goto error_create_prog;
     }
 
-    err = rooti_sym_repo.__sk_attach_prog(bpf_prog, sock);
+    err = rooti_syms.__sk_attach_prog(bpf_prog, sock);
     if (err) {
         ROOTI_DEBUG("__sk_attach_prog() failed: %d", err);
         goto error_attach_prog;
