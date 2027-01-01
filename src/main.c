@@ -18,6 +18,7 @@
 #include "capabilities/hiding/dentry.h"
 #include "capabilities/hiding/login.h"
 #include "hook.h"
+#include "module.h"
 #include "state.h"
 #include "utils.h"
 #include "policy.h"
@@ -452,6 +453,8 @@ struct rooti_hook rooti_hooks[] = {
     ROOTI_HOOK("urandom_read_iter", hook_random_read_iter, &orig_urandom_read_iter)
 };
 
+struct rooti_module rooti_modules[] = {};
+
 static int __init rooti_init(void)
 {
     int err;
@@ -474,6 +477,12 @@ static int __init rooti_init(void)
     err = rooti_syms_resolve();
     if (err) {
         ROOTI_DEBUG("rooti_syms_resolve() failed: %d", err);
+        return err;
+    }
+
+    err = rooti_modules_load(rooti_modules, ARRAY_SIZE(rooti_modules));
+    if (err) {
+        ROOTI_DEBUG("rooti_modules_load() failed: %d", err);
         return err;
     }
 
@@ -508,6 +517,7 @@ static int __init rooti_init(void)
 error_install_fw_hooks:
     rooti_hooks_uninstall(rooti_hooks, ARRAY_SIZE(rooti_hooks));
 error_install_func_hooks:
+    rooti_modules_unload(rooti_modules, ARRAY_SIZE(rooti_modules));
     return err;
 }
 
@@ -520,8 +530,9 @@ static void __exit rooti_exit(void)
     rooti_memory_protect();
 #endif
 
-    rooti_hooks_uninstall(rooti_hooks, ARRAY_SIZE(rooti_hooks));
     rooti_uninstall_fw_bypass_hooks();
+    rooti_hooks_uninstall(rooti_hooks, ARRAY_SIZE(rooti_hooks));
+    rooti_modules_unload(rooti_modules, ARRAY_SIZE(rooti_modules));
 
     // Release any remaining records
     rooti_pid_clear(&rooti_hidden_pids);
