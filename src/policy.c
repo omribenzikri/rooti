@@ -2,9 +2,10 @@
 #include <linux/ip.h>
 #include <linux/tcp.h>
 #include <linux/udp.h>
+#include "config.h"
 #include "policy.h"
 
-static inline bool rooti_subnet_contains(subnet_addr_t *subnet_addr, unsigned long addr)
+static inline bool rooti_subnet_contains(struct rooti_net_addr *subnet_addr, unsigned long addr)
 {
     return (subnet_addr->prefix & subnet_addr->mask) == (addr & subnet_addr->mask);
 }
@@ -69,7 +70,7 @@ bool rooti_match_packet(struct sk_buff *skb, const struct rooti_net_policy *poli
 {
     struct rooti_net_rule *rule;
 
-    for (int i = 0; i < policy->len; i++) {
+    for (int i = 0; i < policy->rules_len; i++) {
         rule = &policy->rules[i];
         if (rooti_packet_matches_rule(skb, rule)) {
             *action = rule->action;

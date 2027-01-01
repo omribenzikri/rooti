@@ -4,9 +4,8 @@
 #include <linux/types.h>
 #include <linux/ftrace.h>
 #include <linux/list.h>
-#include "config.h"
 
-#ifndef ROOTI_USE_FENTRY_OFFSET
+#ifndef ROOTI_CONFIG_USE_FENTRY_OFFSET
 #pragma GCC optimize("-fno-optimize-sibling-calls")
 #endif
 

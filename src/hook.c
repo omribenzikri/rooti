@@ -3,7 +3,6 @@
 #include <linux/list.h>
 #include <linux/rculist.h>
 #include <linux/mutex.h>
-#include "config.h"
 #include "utils.h"
 #include "hook.h"
 
@@ -12,7 +11,7 @@ static DEFINE_MUTEX(rooti_hook_mutex);
 
 static void rooti_store_orig(struct rooti_hook *hook)
 {
-#ifdef ROOTI_USE_FENTRY_OFFSET
+#ifdef ROOTI_CONFIG_USE_FENTRY_OFFSET
     // Skip over the ftrace instructions to avoid recursion
     *hook->orig = (void *)(hook->addr + MCOUNT_INSN_SIZE);
 #else
@@ -25,7 +24,7 @@ static void notrace rooti_ftrace_thunk(unsigned long ip, unsigned long parent_ip
 {
     struct rooti_hook *hook = container_of(ops, struct rooti_hook, ops);
 
-#ifdef ROOTI_USE_FENTRY_OFFSET
+#ifdef ROOTI_CONFIG_USE_FENTRY_OFFSET
     regs->regs.ip = (unsigned long)hook->func;
 #else
     // Don't redirect when we call the original func to avoid recursion

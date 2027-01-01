@@ -48,8 +48,6 @@ CompileFlags:
             "-Werror=incompatible-pointer-types",
             "-Werror=designated-init",
             "-Wenum-conversion",
-            "-Wno-unused-but-set-variable",
-            "-Wno-unused-const-variable",
             "-Wno-restrict",
             "-Wno-packed-not-aligned",
             "-Wno-format-overflow",
@@ -67,4 +65,9 @@ CompileFlags:
             "-DKBUILD_BASENAME=something",
             "-DKBUILD_MODNAME=rooti",
             "-D__KBUILD_MODNAME=kmod_rooti",
+
+            "-DROOTI_CONFIG_HIDE_CHILD_PROCS",
+            "-DROOTI_CONFIG_USE_FENTRY_OFFSET",
+            "-DROOTI_DEBUG_SHOWME",
+            "-DROOTI_DEBUG_LOGGING",
         ]
